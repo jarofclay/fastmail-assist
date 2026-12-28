@@ -68,6 +68,7 @@ try {
     await options.fill('#name-0', 'Sam & Alex');
     await options.fill('#email-0', 'us@example.org');
     await options.fill('#voice-0', 'Warm and brief. First names.');
+    await options.fill('#signature-0', '--\nSam & Alex\nExample Team');
     await options.getByRole('button', { name: 'Save settings' }).click();
     await options.getByText('Saved.', { exact: true }).waitFor();
     const tests = options.getByRole('button', { name: 'Test connection' });
@@ -167,6 +168,7 @@ try {
     assert.deepEqual(draft.mailboxIds, { 'mb-drafts': true });
     assert.deepEqual(draft.inReplyTo, ['c@example.com']);
     assert.deepEqual(draft.to, [{ name: 'Dana Lee', email: 'dana@example.com' }]);
+    assert.ok(!draft.bodyValues.body.value.includes('Example Team'));
     assert.equal(await fa.locator('.status a').getAttribute('href'), 'https://app.fastmail.com/mail/Drafts/?u=1a2b3c4d');
   });
 
@@ -246,6 +248,7 @@ try {
     assert.equal(draft.subject, 'Dinner on Friday');
     assert.equal(draft.inReplyTo, null);
     assert.match(draft.bodyValues.body.value, /^Hi Dana,/);
+    assert.ok(draft.bodyValues.body.value.endsWith('\n\n--\nSam & Alex\nExample Team\n'), draft.bodyValues.body.value);
     await page.keyboard.press('Escape');
   });
 
@@ -298,6 +301,7 @@ try {
     await panel.getByText('Saved to Drafts.').waitFor();
     assert.equal(server.state.drafts.length, before + 1);
     assert.deepEqual(server.state.drafts.at(-1).to, [{ name: 'Dana Lee', email: 'dana@example.com' }]);
+    assert.ok(server.state.drafts.at(-1).bodyValues.body.value.endsWith('\n\n--\nSam & Alex\nExample Team\n'));
   });
 
   await step('requests carry only what they should', async () => {
@@ -317,6 +321,7 @@ try {
     assert.equal(claude.headers['anthropic-dangerous-direct-browser-access'], 'true');
     assert.match(claude.body.messages[0].content, /<thread>[\s\S]*<\/thread>/);
     assert.match(claude.body.system, /Warm and brief/);
+    assert.ok(!JSON.stringify(server.state.claudeRequests).includes('Example Team'));
     assert.ok(jmap.includes(THREAD_ID)); // the id came from the page URL
   });
 

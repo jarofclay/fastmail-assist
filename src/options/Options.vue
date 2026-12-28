@@ -54,7 +54,7 @@ async function grantAccess() {
 }
 
 function addIdentity() {
-  settings.value.identities.push({ email: '', name: '', voice: '' });
+  settings.value.identities.push({ email: '', name: '', voice: '', signature: '' });
 }
 
 function removeIdentity(index: number) {
@@ -69,7 +69,12 @@ async function save() {
     anthropicKey: settings.value.anthropicKey.trim(),
     model: settings.value.model.trim() || DEFAULT_MODEL,
     identities: settings.value.identities
-      .map((i) => ({ email: i.email.trim(), name: i.name.trim(), voice: i.voice.trim() }))
+      .map((i) => ({
+        email: i.email.trim(),
+        name: i.name.trim(),
+        voice: i.voice.trim(),
+        signature: (i.signature ?? '').replace(/\r\n?/g, '\n').trim(),
+      }))
       .filter((i) => i.email),
   };
   saveError.value = '';
@@ -177,7 +182,8 @@ const testClaude = () =>
     <section class="card">
       <h2>Identities</h2>
       <p class="muted">
-        The addresses you write from, and how each one sounds. The voice notes go into every draft request.
+        The addresses you write from, how each one sounds, and an optional default signature appended when saving new
+        emails to Drafts. The voice notes go into every draft request; signatures stay local.
         <strong>At least one identity is required</strong>: without one the extension is not set up, even with both keys in place.
       </p>
       <div v-for="(item, index) in settings.identities" :key="index" class="card soft identity">
@@ -197,6 +203,16 @@ const testClaude = () =>
             :id="`voice-${index}`"
             v-model="item.voice"
             placeholder="e.g. Warm and brief. First names. Signs off with both our names."
+          ></textarea>
+        </div>
+        <div class="field">
+          <label :for="`signature-${index}`">
+            Signature <span style="font-weight: 400">(optional, appended when saving new emails to Drafts)</span>
+          </label>
+          <textarea
+            :id="`signature-${index}`"
+            v-model="item.signature"
+            placeholder="e.g. --&#10;Sam &amp; Alex&#10;Example Team"
           ></textarea>
         </div>
         <div class="row end"><button class="link" @click="removeIdentity(index)">Remove</button></div>

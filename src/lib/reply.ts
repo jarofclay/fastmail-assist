@@ -120,12 +120,16 @@ export function buildReplyDraft(options: ReplyOptions): DraftInput {
 }
 
 export function buildNewDraft(identity: Identity, to: Address[], subject: string, body: string): DraftInput {
+  const text = body.replace(/\r\n?/g, '\n').trim();
+  const signature = identity.signature?.replace(/\r\n?/g, '\n').trim() ?? '';
+  const alreadySigned = Boolean(signature) && (text === signature || text.endsWith(`\n${signature}`));
+  const fullBody = signature && !alreadySigned ? (text ? `${text}\n\n${signature}` : signature) : text;
   return {
     from: { name: identity.name, email: identity.email },
     to,
     cc: [],
     subject,
-    body: `${body.trim()}\n`,
+    body: `${fullBody}\n`,
   };
 }
 

@@ -60,7 +60,7 @@ The side panel (Chrome) or sidebar (Firefox), Alt+Shift+R, has the same flow wit
 | Content script | `src/content.ts` | All UI inside the Fastmail page, in a closed shadow root. Sends the page URL, the instruction and the To field to the background; writes the returned draft into the open editor. Holds no keys and reads no mail. |
 | Background | `src/background.ts` | Answers the composer: looks up the conversation and the earlier mail with the recipient, suggests people for To, drafts, revises, saves to Drafts. Opens the side panel inside the click's user gesture; restricts `storage.local` to extension pages. |
 | Side panel | `src/sidepanel/App.vue` | The full workflow with recent conversations and new-email form. |
-| Options page | `src/options/Options.vue` | Fastmail token, Claude key, model, identities with voice notes, connection tests, the history setting, the toolbar-button switch. |
+| Options page | `src/options/Options.vue` | Fastmail token, Claude key, model, identities with voice notes and optional signatures, connection tests, the history setting, the toolbar-button switch. |
 | Engine | `src/lib/engine.ts` | Builds the model request, streams the draft, splits subject from body. Shared by background and panel. |
 | URL parser | `src/lib/fastmailUrl.ts` | Tab URL to thread and email id (`/mail/<Mailbox>/<A…>.<S…>`). |
 | JMAP client | `src/lib/jmap.ts` | Session, read a thread, list recent threads, earlier mail with an address, people matching a typed name (contacts and recent correspondents), create a draft. |
@@ -104,7 +104,7 @@ The side panel does steps 2 to 7 itself, without the content script.
 1. As the owner types in To, the entry under the caret (from the last comma on) goes to the background once it has two characters. The background runs `ContactCard/query` with a `text` filter plus `ContactCard/get` when the session lists the contacts capability, and in parallel `Email/query` on from, to and cc with `Email/get` for the addresses, then returns matching names and addresses, address book first, without the owner's own identities. The page shows them in a list under the field; Enter, Tab or a click puts "Name <address>" in place of the entry.
 2. Once To holds a valid address, the earlier mail with the people in it is looked up and counted as in step 4 above (up to three addresses).
 3. Draft sends the To field, the instruction and the history; the model returns a subject line and the body, split in the page.
-4. Save to Drafts runs `Email/set` with the To addresses, the subject as edited, and the body; there is no threading. Insert and Copy work as for a reply.
+4. Save to Drafts runs `Email/set` with the To addresses, the subject as edited, and the body (with the identity's default signature appended if configured); there is no threading. Insert and Copy work as for a reply.
 
 ## Chrome and Firefox
 
@@ -144,7 +144,7 @@ The Firefox manifest declares `data_collection_permissions: personalCommunicatio
 1. **URL format.** Answered in v0.3.1. An open conversation is `https://app.fastmail.com/mail/<Mailbox>/<threadId>.<emailId>?u=<8 hex>`; Fastmail's ids are twelve base64url characters, thread ids starting with `A`, email ids with `S`, mailbox ids with `P` (seen on the owner's account over JMAP; the URL layout matches the notes of the [blorp](https://github.com/tanem/blorp/issues/21) project). The thread id alone in the path shows the mailbox list, not the thread. `fastmailUrl.ts` reads the segment after the mailbox and also accepts the older documented `T…`/`M…` hex shape. Still to confirm at the keyboard: the URL with a draft open, and in search results.
 2. **Token scopes in practice.** Confirm the token screen allows mail access without sending, and that such a token can create drafts.
 3. **Draft visibility.** Confirm a JMAP-created draft shows up in the open conversation without a reload. If not, the "Open Drafts" link shown after saving is the way to it.
-4. **Signatures.** Insert into draft sidesteps this: Fastmail's composer adds the signature itself. A draft saved over JMAP still has none. Options for that path: put the sign-off in the voice notes (current approach), or read signatures via `Identity/get`, which needs the submission scope and so weakens the cannot-send guarantee.
+4. **Signatures.** Insert into draft sidesteps this: Fastmail's composer adds the signature itself. For new emails saved over JMAP, each identity in Settings now has an optional default signature field that stays local and is appended on Save to Drafts, keeping the token-level cannot-send guarantee (no `Identity/get` / submission scope). Replies saved over JMAP still rely on the voice notes for sign-offs.
 5. **Plain text vs HTML.** Same split: inserted text takes on the composer's formatting and Fastmail's own quoting. JMAP-saved drafts are plain text with a `>`-quoted original.
 6. **Shared mailboxes.** Only the token owner's primary account is used. Folders shared from another Fastmail user sit under a different account id; needed if the Duo/Family layout is adopted.
 7. **Identity list.** Identities are typed into settings by hand, for the same scope reason as question 4.

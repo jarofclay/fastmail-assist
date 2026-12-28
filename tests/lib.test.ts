@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseMailContext } from '../src/lib/fastmailUrl';
 import { cardPeople, htmlToText, JmapClient } from '../src/lib/jmap';
 import { composeRequest, historyBlock, parseComposeOutput, replyRequest, stripTrailingQuote, systemPrompt, threadBlock } from '../src/lib/prompt';
-import { buildReplyDraft, correspondents, formatAddresses, parseAddressList, pickIdentity, pickReplyTarget, replyRecipients, replySubject } from '../src/lib/reply';
+import { buildNewDraft, buildReplyDraft, correspondents, formatAddresses, parseAddressList, pickIdentity, pickReplyTarget, replyRecipients, replySubject } from '../src/lib/reply';
 import type { Correspondence, Email, Identity, Thread } from '../src/lib/types';
 
 const us: Identity = { email: 'us@example.org', name: 'Sam & Alex', voice: 'Warm and brief.' };
@@ -136,6 +136,26 @@ describe('reply building', () => {
       { name: 'Ann Lee', email: 'ann@example.org' },
       { email: 'bob@example.net' },
     ]);
+  });
+
+  it('appends the identity signature to new drafts without duplicating it, and leaves replies alone', () => {
+    const signed: Identity = { ...us, signature: '-- \nSam & Alex\nExample Team' };
+    const to = [{ name: 'Dana', email: 'dana@example.com' }];
+
+    expect(buildNewDraft(us, to, 'Hello', 'Hi Dana,\n\nAre you free Friday?').body).toBe('Hi Dana,\n\nAre you free Friday?\n');
+    expect(buildNewDraft(signed, to, 'Hello', 'Hi Dana,\n\nAre you free Friday?').body).toBe(
+      'Hi Dana,\n\nAre you free Friday?\n\n-- \nSam & Alex\nExample Team\n',
+    );
+    expect(buildNewDraft(signed, to, 'Hello', 'Hi Dana,\r\n\r\nSee you.\r\n\r\n-- \r\nSam & Alex\r\nExample Team').body).toBe(
+      'Hi Dana,\n\nSee you.\n\n-- \nSam & Alex\nExample Team\n',
+    );
+    // A short signature must match on a line boundary, not inside a sentence.
+    expect(buildNewDraft({ ...us, signature: 'Sam' }, to, 'Hello', 'Hi Dana,\n\nMeet Sam').body).toBe('Hi Dana,\n\nMeet Sam\n\nSam\n');
+    expect(buildNewDraft({ ...us, signature: 'Sam' }, to, 'Hello', 'Hi Dana,\n\nSee you.\n\nSam').body).toBe('Hi Dana,\n\nSee you.\n\nSam\n');
+
+    // Replies do not get the signature appended.
+    const reply = buildReplyDraft({ target: latest, identity: signed, ownEmails: [us.email], replyAll: false, body: 'Yes!' });
+    expect(reply.body).not.toContain('Example Team');
   });
 });
 

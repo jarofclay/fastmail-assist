@@ -6,6 +6,10 @@ Releases are published from tags: see "Releasing" in the README.
 
 ## [Unreleased]
 
+### Added
+
+- **Default signature per identity for new emails.** Each identity in settings now has an optional Signature field. When saving a new email to Fastmail Drafts (from the in-page composer or side panel), the chosen identity's signature is appended automatically without requiring the Email submission scope. Signatures stay local and are not sent to the Claude API or duplicated when using Insert into draft.
+
 ## [0.4.1] - 2026-11-23
 
 ### Fixed

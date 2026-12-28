@@ -61,7 +61,7 @@ Open the extension's settings and add:
 
 1. **A Fastmail API token.** In Fastmail: Settings → Privacy & Security → Manage API tokens → New API token. Tick **Email**. Tick **Contacts and contact groups** too if you want the To field to suggest people from your address book. Leave **Email submission** unticked. (API tokens are not available on Fastmail's Basic plan.)
 2. **A Claude API key** from [console.anthropic.com](https://console.anthropic.com/). The default model is `claude-sonnet-5-5`; any model id can be typed in. An organisation with zero data retention enabled cannot use a key directly from a browser; see DESIGN.md for the alternative.
-3. **One identity per address you write from**, with a few voice notes each ("Warm and brief. First names. Signs off with both our names.").
+3. **One identity per address you write from**, with a few voice notes each ("Warm and brief. First names. Signs off with both our names.") and an optional default signature appended when saving new emails to Drafts.
 
 Use both **Test connection** buttons. The Fastmail one also says whether contacts are readable. Then open a conversation at app.fastmail.com.
 
