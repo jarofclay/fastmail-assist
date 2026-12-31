@@ -60,7 +60,7 @@ The side panel (Chrome) or sidebar (Firefox), Alt+Shift+R, has the same flow wit
 | Content script | `src/content.ts` | All UI inside the Fastmail page, in a closed shadow root. Sends the page URL, the instruction and the To field to the background; writes the returned draft into the open editor. Holds no keys and reads no mail. |
 | Background | `src/background.ts` | Answers the composer: looks up the conversation and the earlier mail with the recipient, suggests people for To, drafts, revises, saves to Drafts. Opens the side panel inside the click's user gesture; restricts `storage.local` to extension pages. |
 | Side panel | `src/sidepanel/App.vue` | The full workflow with recent conversations and new-email form. |
-| Options page | `src/options/Options.vue` | Fastmail token, Claude key, model, identities with voice notes, connection tests, the history setting, the toolbar-button switch. |
+| Options page | `src/options/Options.vue` | Fastmail token, Claude key, model, identities with voice notes and optional signatures, connection tests, the history setting, the toolbar-button switch. |
 | Engine | `src/lib/engine.ts` | Builds the model request, streams the draft, splits subject from body. Shared by background and panel. |
 | URL parser | `src/lib/fastmailUrl.ts` | Tab URL to thread and email id (`/mail/<Mailbox>/<A…>.<S…>`). |
 | JMAP client | `src/lib/jmap.ts` | Session, read a thread, list recent threads, earlier mail with an address, people matching a typed name (contacts and recent correspondents), create a draft. |
@@ -104,7 +104,7 @@ The side panel does steps 2 to 7 itself, without the content script.
 1. As the owner types in To, the entry under the caret (from the last comma on) goes to the background once it has two characters. The background runs `ContactCard/query` with a `text` filter plus `ContactCard/get` when the session lists the contacts capability, and in parallel `Email/query` on from, to and cc with `Email/get` for the addresses, then returns matching names and addresses, address book first, without the owner's own identities. The page shows them in a list under the field; Enter, Tab or a click puts "Name <address>" in place of the entry.
 2. Once To holds a valid address, the earlier mail with the people in it is looked up and counted as in step 4 above (up to three addresses).
 3. Draft sends the To field, the instruction and the history; the model returns a subject line and the body, split in the page.
-4. Save to Drafts runs `Email/set` with the To addresses, the subject as edited, and the body; there is no threading. Insert and Copy work as for a reply.
+4. Save to Drafts runs `Email/set` with the To addresses, the subject as edited, and the body (with the identity's default signature appended if configured); there is no threading. Insert and Copy work as for a reply.
 
 ## Chrome and Firefox
 

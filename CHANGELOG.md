@@ -6,6 +6,9 @@ Releases are published from tags: see "Releasing" in the README.
 
 ## [Unreleased]
 
+### Added
+
+- **Default signature per identity for new emails.** Each identity in settings now has an optional Signature field. When saving a new email to Fastmail Drafts (from the in-page composer or side panel), the chosen identity's signature is appended automatically without requiring the Email submission scope. Signatures stay local and are not sent to the Claude API or duplicated when using Insert into draft.
 ### Changed
 
 - Milestone M1 recorded as done in DESIGN.md and AGENTS.md: the extension runs against a real Fastmail account and the real Claude API in Chrome, and open questions 2, 3, 8, 10 and 11 are answered. The Chrome Web Store listing is live.

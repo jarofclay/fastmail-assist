@@ -178,6 +178,8 @@ describe('settings and URLs', () => {
     const old = withDefaults({ fastmailToken: 't', anthropicKey: 'k', model: 'm', identities: [us] });
     expect(old.inPage).toEqual({ toolbarButton: true });
     expect(old.history).toBe(true);
+    expect(old.identities).toEqual([{ ...us, signature: '' }]);
+    expect(withDefaults({ identities: [{ ...us, signature: '--\nSam & Alex' }] }).identities[0]?.signature).toBe('--\nSam & Alex');
     expect(withDefaults({ history: false }).history).toBe(false);
     expect(withDefaults({ inPage: { toolbarButton: false, editorChip: true } as never }).inPage).toEqual({ toolbarButton: false });
     expect(withDefaults(undefined).identities).toEqual([]);
@@ -194,7 +196,7 @@ describe('settings and URLs', () => {
     const written = (set.mock.calls[0] as unknown[])[0] as { settings: Settings };
     // Node's structuredClone throws DataCloneError on a Proxy exactly as Firefox does.
     expect(() => structuredClone(written)).not.toThrow();
-    expect(written.settings.identities).toEqual([us]);
+    expect(written.settings.identities).toEqual([{ ...us, signature: '' }]);
     expect(written.settings.inPage).toEqual({ toolbarButton: true });
   });
 

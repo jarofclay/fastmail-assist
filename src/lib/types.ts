@@ -60,6 +60,8 @@ export interface Identity {
   name: string;
   /** Free-text style notes, e.g. "Warm, first names, sign off 'Joe & Kelly'". */
   voice: string;
+  /** Optional default signature appended when saving a new email to Drafts. */
+  signature?: string;
 }
 
 /** Which pieces of UI the content script adds to the Fastmail page. */

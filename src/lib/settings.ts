@@ -22,7 +22,9 @@ export function withDefaults(stored: Partial<Settings> | undefined): Settings {
   return {
     ...base,
     ...stored,
-    identities: Array.isArray(stored?.identities) ? stored.identities : base.identities,
+    identities: Array.isArray(stored?.identities)
+      ? stored.identities.map((i) => ({ ...i, signature: typeof i.signature === 'string' ? i.signature : '' }))
+      : base.identities,
     // Older settings may carry keys of removed features; only known ones are kept.
     inPage: { toolbarButton: typeof stored?.inPage?.toolbarButton === 'boolean' ? stored.inPage.toolbarButton : base.inPage.toolbarButton },
     history: typeof stored?.history === 'boolean' ? stored.history : base.history,
