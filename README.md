@@ -111,7 +111,7 @@ tests/                      unit tests, and tests/e2e for the browser test
 
 1. Bump the version: `npm version 0.5.0 --no-git-tag-version`, and add a `## [0.5.0] - <date>` section to `CHANGELOG.md`.
 2. Commit, then `npm run release`. It checks that the tree is clean and the version is consistent, runs `npm run check`, and creates the tag `v0.5.0`.
-3. `git push origin v0.5.0`. The Release workflow builds both extensions, zips them and publishes a GitHub release with the two zips, a source archive, and the changelog section as notes.
+3. `git push origin v0.5.0`. The Release workflow builds both extensions, zips them and publishes a GitHub release with the two zips, a source archive, and the changelog section as notes. With store credentials in the repository secrets it then also delivers the release to the Chrome Web Store and to Firefox Add-ons; see [`store/README.md`](store/README.md).
 
 ### Publishing to the stores
 
@@ -119,7 +119,7 @@ Everything for the Chrome Web Store and Firefox Add-ons submissions, listing tex
 
 ## Status
 
-Version 0.4.1 builds for both browsers and passes the unit tests and the browser test. It has not yet been run against a real Fastmail account or the real Claude API; that is milestone M1 in [DESIGN.md](DESIGN.md), which also lists what is still unverified about Fastmail's real page.
+Version 0.4.1 is in daily use against a real Fastmail account in Chrome and is live on the Chrome Web Store. The Firefox add-on is submitted to addons.mozilla.org and is the least tested part: it builds, passes Mozilla's linter and the unit tests, but the in-page flow has not yet been exercised in Firefox. [DESIGN.md](DESIGN.md) tracks what is verified and what is still open.
 
 ## License
 
